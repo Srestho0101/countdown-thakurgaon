@@ -1,1435 +1,815 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Countdown to Thakurgaon 🚂</title>
-    <style>
-        :root {
-            --sky-top: #1a1a3e;
-            --sky-mid: #3d2b5a;
-            --sky-horizon: #e8754a;
-            --sky-horizon2: #f4a460;
-            --ground: #3d5a3c;
-            --ground-far: #4a6b48;
-            --track-gravel: #5c4a3a;
-            --rail: #7a6a5a;
-            --sleeper: #4a3528;
-            --station-wall: #e8dcc8;
-            --station-roof: #8b4513;
-            --locomotive-blue: #1a5276;
-            --locomotive-accent: #8b1a1a;
-            --carriage-maroon: #6b2a2a;
-            --carriage-cream: #f5e6c8;
-            --text-light: #f0e6d3;
-            --display-bg: rgba(20, 15, 10, 0.85);
-            --display-text: #f4a460;
-            --display-accent: #ffcc80;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thakurgaon Express — Countdown</title>
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<!-- ═══════════════════════════════════════════════
+     DEADLINE — change this if your plans shift
+     Format: new Date('YYYY-MM-DDTHH:MM:SS')
+     ═══════════════════════════════════════════════ -->
+<script>
+  const DEADLINE = new Date('2025-07-31T19:30:00');
+  // 31st July, 7:30 PM — last day of IELTS coaching, Dhaka
+  // Journey start reference (for progress bar)
+  const JOURNEY_START = new Date('2025-07-21T00:00:00');
+</script>
 
-        body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            font-family: 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-            cursor: none;
-            user-select: none;
-            -webkit-user-select: none;
-            background: #1a1a2e;
-        }
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 
-        /* ============ SCENE CONTAINER ============ */
-        .scene {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-        }
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* ============ SKY ============ */
-        .sky {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 62%;
-            background: linear-gradient(180deg,
-                    var(--sky-top) 0%,
-                    var(--sky-mid) 35%,
-                    var(--sky-horizon) 70%,
-                    var(--sky-horizon2) 90%,
-                    #f9d8b4 100%);
-            transition: background 3s ease;
-            z-index: 0;
-        }
+  :root {
+    --sky-deep:    #060d1a;
+    --sky-mid:     #0b1f3a;
+    --sky-horizon: #1a3a5c;
+    --amber:       #f5a623;
+    --amber-dim:   #b87416;
+    --steam:       #e8e4db;
+    --rail:        #8a9ab0;
+    --platform:    #2a3a4a;
+    --signal-grn:  #22cc66;
+  }
 
-        /* Stars */
-        .stars {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 40%;
-            z-index: 1;
-        }
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle var(--twinkle-dur) ease-in-out infinite;
-            animation-delay: var(--twinkle-delay);
-        }
-        @keyframes twinkle {
-            0%,
-            100% {
-                opacity: 0.3;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--sky-deep);
+    font-family: 'Inter', sans-serif;
+    color: var(--steam);
+    user-select: none;
+  }
 
-        /* Moon */
-        .moon {
-            position: absolute;
-            top: 8%;
-            right: 12%;
-            width: 60px;
-            height: 60px;
-            background: radial-gradient(circle at 40% 35%, #fffde7 0%, #ffe0b2 50%, #ffcc80 100%);
-            border-radius: 50%;
-            z-index: 2;
-            box-shadow: 0 0 40px 15px rgba(255, 220, 150, 0.35),
-                0 0 80px 30px rgba(255, 200, 120, 0.2),
-                0 0 120px 50px rgba(255, 180, 100, 0.1);
-            animation: moonGlow 4s ease-in-out infinite;
-        }
-        @keyframes moonGlow {
-            0%,
-            100% {
-                box-shadow: 0 0 40px 15px rgba(255, 220, 150, 0.35), 0 0 80px 30px rgba(255, 200, 120, 0.2);
-            }
-            50% {
-                box-shadow: 0 0 55px 22px rgba(255, 220, 150, 0.5), 0 0 100px 40px rgba(255, 200, 120, 0.3);
-            }
-        }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+  }
 
-        /* Clouds */
-        .clouds {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 50%;
-            z-index: 3;
-            pointer-events: none;
-        }
-        .cloud {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 50%;
-            filter: blur(25px);
-            animation: cloudDrift var(--drift-dur) linear infinite;
-        }
-        .cloud::before,
-        .cloud::after {
-            content: '';
-            position: absolute;
-            background: inherit;
-            border-radius: 50%;
-            filter: blur(20px);
-        }
-        .cloud::before {
-            width: 60%;
-            height: 70%;
-            top: -30%;
-            left: 10%;
-        }
-        .cloud::after {
-            width: 50%;
-            height: 60%;
-            top: -15%;
-            left: 40%;
-        }
-        @keyframes cloudDrift {
-            0% {
-                transform: translateX(-200px);
-            }
-            100% {
-                transform: translateX(calc(100vw + 400px));
-            }
-        }
+  #sky-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
 
-        /* ============ DISTANT HILLS ============ */
-        .hills {
-            position: absolute;
-            bottom: 34%;
-            left: 0;
-            width: 100%;
-            height: 10%;
-            z-index: 4;
-            pointer-events: none;
-        }
-        .hill {
-            position: absolute;
-            bottom: 0;
-            border-radius: 50% 50% 0 0;
-            background: #2a3d2a;
-        }
-        .hill:nth-child(1) {
-            left: -5%;
-            width: 30%;
-            height: 100%;
-            background: #1e3020;
-        }
-        .hill:nth-child(2) {
-            left: 20%;
-            width: 35%;
-            height: 80%;
-            background: #253825;
-        }
-        .hill:nth-child(3) {
-            left: 48%;
-            width: 28%;
-            height: 90%;
-            background: #1f331f;
-        }
-        .hill:nth-child(4) {
-            left: 68%;
-            width: 25%;
-            height: 75%;
-            background: #223522;
-        }
-        .hill:nth-child(5) {
-            left: 85%;
-            width: 20%;
-            height: 85%;
-            background: #1c2e1c;
-        }
+  .upper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4vh;
+  }
 
-        /* ============ GROUND ============ */
-        .ground {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 38%;
-            background: linear-gradient(180deg,
-                    #4a6b48 0%,
-                    #3d5a3c 15%,
-                    #355030 50%,
-                    #2d4528 100%);
-            z-index: 5;
-        }
-        .ground-texture {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background:
-                radial-gradient(ellipse at 15% 20%, rgba(90, 130, 80, 0.4) 0%, transparent 50%),
-                radial-gradient(ellipse at 60% 10%, rgba(80, 120, 70, 0.3) 0%, transparent 40%),
-                radial-gradient(ellipse at 85% 25%, rgba(100, 140, 85, 0.35) 0%, transparent 45%);
-            z-index: 6;
-            pointer-events: none;
-        }
+  .journey-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rail);
+    margin-bottom: 0.5rem;
+  }
 
-        /* ============ RAILWAY TRACK ============ */
-        .track-area {
-            position: absolute;
-            bottom: 10%;
-            left: 0;
-            width: 100%;
-            height: 14%;
-            z-index: 10;
-        }
-        .track-gravel {
-            position: absolute;
-            top: 45%;
-            left: 0;
-            width: 100%;
-            height: 55%;
-            background: var(--track-gravel);
-            border-radius: 2px;
-        }
-        .track-sleepers {
-            position: absolute;
-            top: 48%;
-            left: 0;
-            width: 100%;
-            height: 20%;
-            background: repeating-linear-gradient(90deg,
-                    transparent,
-                    transparent 18px,
-                    var(--sleeper) 18px,
-                    var(--sleeper) 22px);
-            z-index: 1;
-        }
-        .rail {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(180deg, #9b8b7a 0%, #c4b5a0 30%, #8a7a6a 60%, #6b5d4f 100%);
-            border-radius: 2px;
-            z-index: 2;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-        .rail-top {
-            top: 50%;
-        }
-        .rail-bottom {
-            top: 63%;
-        }
+  .route-line {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 3.5vw, 2.8rem);
+    letter-spacing: 0.12em;
+    color: var(--steam);
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
 
-        /* ============ STATION ============ */
-        .station {
-            position: absolute;
-            right: 2%;
-            bottom: 20%;
-            z-index: 15;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .station-platform {
-            width: 180px;
-            height: 28px;
-            background: linear-gradient(180deg, #d4c8b0 0%, #c4b898 40%, #b0a080 100%);
-            border-radius: 3px 3px 0 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-            position: relative;
-            z-index: 2;
-        }
-        .station-platform::after {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: 5%;
-            width: 90%;
-            height: 4px;
-            background: #e8dcc4;
-            border-radius: 2px;
-        }
-        .station-building {
-            width: 100px;
-            height: 75px;
-            background: var(--station-wall);
-            border-radius: 4px 4px 0 0;
-            position: relative;
-            z-index: 1;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 6px;
-        }
-        .station-roof {
-            width: 115px;
-            height: 22px;
-            background: var(--station-roof);
-            border-radius: 4px 4px 0 0;
-            position: relative;
-            top: -2px;
-            z-index: 3;
-            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
-        }
-        .station-roof::after {
-            content: '';
-            position: absolute;
-            bottom: -8px;
-            left: 5px;
-            width: 105px;
-            height: 8px;
-            background: #6b3410;
-            border-radius: 0 0 2px 2px;
-        }
-        .station-window {
-            width: 22px;
-            height: 22px;
-            background: #ffe8b0;
-            border-radius: 2px;
-            margin: 2px 0;
-            box-shadow: inset 0 0 8px rgba(255, 200, 80, 0.6), 0 0 10px rgba(255, 180, 60, 0.4);
-            animation: windowGlow 2s ease-in-out infinite;
-        }
-        @keyframes windowGlow {
-            0%,
-            100% {
-                box-shadow: inset 0 0 8px rgba(255, 200, 80, 0.6), 0 0 10px rgba(255, 180, 60, 0.4);
-            }
-            50% {
-                box-shadow: inset 0 0 14px rgba(255, 210, 100, 0.9), 0 0 18px rgba(255, 190, 70, 0.7);
-            }
-        }
-        .station-sign {
-            position: absolute;
-            top: -35px;
-            right: -20px;
-            background: #1a3c5a;
-            color: #f0e6d3;
-            padding: 6px 14px;
-            border-radius: 3px;
-            font-weight: 700;
-            font-size: 13px;
-            letter-spacing: 1.5px;
-            white-space: nowrap;
-            z-index: 5;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-            border: 2px solid #2a5a7a;
-        }
-        .station-sign::after {
-            content: '';
-            position: absolute;
-            bottom: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 3px;
-            height: 14px;
-            background: #4a3a2a;
-        }
-        .station-lamp {
-            position: absolute;
-            top: -50px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 8px;
-            height: 30px;
-            background: #3a3a3a;
-            z-index: 4;
-            border-radius: 2px;
-        }
-        .station-lamp::after {
-            content: '';
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 16px;
-            height: 12px;
-            background: #ffe8a0;
-            border-radius: 50%;
-            box-shadow: 0 0 20px 8px rgba(255, 200, 80, 0.6), 0 0 40px 15px rgba(255, 180, 50, 0.3);
-            animation: lampGlow 1.5s ease-in-out infinite;
-        }
-        @keyframes lampGlow {
-            0%,
-            100% {
-                box-shadow: 0 0 20px 8px rgba(255, 200, 80, 0.6), 0 0 40px 15px rgba(255, 180, 50, 0.3);
-            }
-            50% {
-                box-shadow: 0 0 28px 12px rgba(255, 210, 100, 0.8), 0 0 55px 20px rgba(255, 190, 60, 0.5);
-            }
-        }
+  .route-dot {
+    width: clamp(6px, 1vw, 10px);
+    height: clamp(6px, 1vw, 10px);
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 12px var(--amber);
+    flex-shrink: 0;
+  }
 
-        /* ============ TRAIN ============ */
-        .train-container {
-            position: absolute;
-            bottom: 21.5%;
-            z-index: 20;
-            transition: left 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
-            display: flex;
-            align-items: flex-end;
-            gap: 6px;
-            pointer-events: none;
-        }
+  .countdown-wrap {
+    margin-top: 3.5vh;
+    display: flex;
+    gap: clamp(0.6rem, 2.5vw, 2.5rem);
+    align-items: flex-end;
+  }
 
-        /* Locomotive */
-        .locomotive {
-            position: relative;
-            width: 110px;
-            height: 55px;
-            flex-shrink: 0;
-        }
-        .loco-body {
-            position: absolute;
-            bottom: 10px;
-            left: 0;
-            width: 100%;
-            height: 42px;
-            background: linear-gradient(180deg, #1e6a9e 0%, #1a5276 40%, #143d5a 100%);
-            border-radius: 6px 12px 4px 4px;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
-            z-index: 2;
-        }
-        .loco-body::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 8px;
-            background: #8b1a1a;
-            border-radius: 0 0 4px 4px;
-        }
-        .loco-cabin {
-            position: absolute;
-            bottom: 10px;
-            right: 0;
-            width: 38px;
-            height: 52px;
-            background: linear-gradient(180deg, #1a5a8a 0%, #143d5a 100%);
-            border-radius: 3px 8px 3px 3px;
-            z-index: 3;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-        }
-        .loco-cabin-window {
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 22px;
-            height: 18px;
-            background: #c8e0f0;
-            border-radius: 3px;
-            box-shadow: inset 0 0 6px rgba(150, 200, 230, 0.6);
-        }
-        .loco-chimney {
-            position: absolute;
-            bottom: 48px;
-            left: 22px;
-            width: 14px;
-            height: 22px;
-            background: linear-gradient(180deg, #4a3a2a 0%, #3a2a1a 100%);
-            border-radius: 3px 3px 1px 1px;
-            z-index: 4;
-        }
-        .loco-headlight {
-            position: absolute;
-            bottom: 30px;
-            left: -6px;
-            width: 14px;
-            height: 14px;
-            background: #ffe8a0;
-            border-radius: 50%;
-            z-index: 5;
-            box-shadow: 0 0 15px 6px rgba(255, 220, 100, 0.7), 0 0 30px 12px rgba(255, 180, 50, 0.4);
-            animation: headlightGlow 1.8s ease-in-out infinite;
-        }
-        @keyframes headlightGlow {
-            0%,
-            100% {
-                box-shadow: 0 0 15px 6px rgba(255, 220, 100, 0.7), 0 0 30px 12px rgba(255, 180, 50, 0.4);
-            }
-            50% {
-                box-shadow: 0 0 22px 10px rgba(255, 230, 120, 0.9), 0 0 40px 16px rgba(255, 190, 60, 0.6);
-            }
-        }
-        .loco-cowcatcher {
-            position: absolute;
-            bottom: 12px;
-            left: -10px;
-            width: 0;
-            height: 0;
-            border-left: 10px solid transparent;
-            border-right: 6px solid transparent;
-            border-bottom: 16px solid #5a3a2a;
-            z-index: 1;
-            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
-        }
-        .loco-wheel {
-            position: absolute;
-            bottom: 2px;
-            width: 16px;
-            height: 16px;
-            background: #2a1a0a;
-            border-radius: 50%;
-            z-index: 6;
-            border: 2px solid #4a3a2a;
-            animation: wheelSpin 1.5s linear infinite;
-        }
-        .loco-wheel::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 4px;
-            height: 4px;
-            background: #6a5a4a;
-            border-radius: 50%;
-        }
-        .loco-wheel.w1 {
-            left: 14px;
-        }
-        .loco-wheel.w2 {
-            left: 36px;
-        }
-        .loco-wheel.w3 {
-            left: 60px;
-        }
-        .loco-wheel.w4 {
-            left: 80px;
-        }
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
 
-        @keyframes wheelSpin {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
+  .digit-block {
+    background: rgba(11, 31, 58, 0.75);
+    border: 1px solid rgba(138, 154, 176, 0.2);
+    border-radius: 6px;
+    padding: 0.1em 0.4em;
+    min-width: clamp(72px, 9.5vw, 140px);
+    text-align: center;
+    backdrop-filter: blur(6px);
+    position: relative;
+    overflow: hidden;
+  }
 
-        /* Carriage */
-        .carriage {
-            position: relative;
-            width: 75px;
-            height: 48px;
-            flex-shrink: 0;
-        }
-        .carriage-body {
-            position: absolute;
-            bottom: 8px;
-            left: 0;
-            width: 100%;
-            height: 36px;
-            background: linear-gradient(180deg, #8b3a3a 0%, #6b2a2a 40%, #4a1a1a 100%);
-            border-radius: 4px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-            z-index: 2;
-        }
-        .carriage-body::after {
-            content: '';
-            position: absolute;
-            top: 4px;
-            left: 8px;
-            width: calc(100% - 16px);
-            height: 10px;
-            background: #f5e6c8;
-            border-radius: 2px;
-            opacity: 0.7;
-        }
-        .carriage-windows {
-            position: absolute;
-            bottom: 18px;
-            left: 10px;
-            width: calc(100% - 20px);
-            display: flex;
-            gap: 6px;
-            z-index: 3;
-        }
-        .carriage-window {
-            width: 14px;
-            height: 16px;
-            background: #d8e8f8;
-            border-radius: 3px;
-            box-shadow: inset 0 0 4px rgba(150, 190, 220, 0.5);
-        }
-        .carriage-wheel {
-            position: absolute;
-            bottom: 1px;
-            width: 13px;
-            height: 13px;
-            background: #2a1a0a;
-            border-radius: 50%;
-            z-index: 6;
-            border: 2px solid #4a3a2a;
-            animation: wheelSpin 1.8s linear infinite;
-        }
-        .carriage-wheel::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 3px;
-            height: 3px;
-            background: #6a5a4a;
-            border-radius: 50%;
-        }
-        .carriage-wheel.cw1 {
-            left: 10px;
-        }
-        .carriage-wheel.cw2 {
-            left: 48px;
-        }
-        .connector {
-            width: 8px;
-            height: 4px;
-            background: #3a2a1a;
-            flex-shrink: 0;
-            align-self: flex-end;
-            margin-bottom: 28px;
-            border-radius: 1px;
-        }
+  .digit-block::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 1px;
+    background: rgba(138,154,176,0.12);
+  }
 
-        /* Smoke */
-        .smoke-container {
-            position: absolute;
-            bottom: 65px;
-            left: 22px;
-            z-index: 25;
-            pointer-events: none;
-        }
-        .smoke-particle {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            background: rgba(180, 170, 160, 0.7);
-            border-radius: 50%;
-            animation: smokeRise var(--smoke-dur) ease-out infinite;
-            animation-delay: var(--smoke-delay);
-        }
-        @keyframes smokeRise {
-            0% {
-                opacity: 0.8;
-                transform: translateY(0) translateX(0) scale(1);
-            }
-            30% {
-                opacity: 0.5;
-                transform: translateY(-20px) translateX(8px) scale(1.6);
-            }
-            70% {
-                opacity: 0.15;
-                transform: translateY(-50px) translateX(22px) scale(2.8);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(-80px) translateX(35px) scale(4);
-            }
-        }
+  .digit {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 7.5vw, 7.5rem);
+    line-height: 1;
+    color: var(--steam);
+    display: block;
+    transition: color 0.25s;
+  }
 
-        /* ============ COUNTDOWN DISPLAY ============ */
-        .countdown-overlay {
-            position: absolute;
-            top: 5%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 30;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-        .countdown-panel {
-            background: var(--display-bg);
-            border: 2px solid rgba(180, 140, 100, 0.4);
-            border-radius: 16px;
-            padding: 20px 32px 16px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            text-align: center;
-        }
-        .countdown-label {
-            color: #c4a882;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-        .countdown-digits {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            justify-content: center;
-        }
-        .countdown-block {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 60px;
-        }
-        .countdown-number {
-            font-family: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
-            font-size: 56px;
-            font-weight: 700;
-            color: var(--display-text);
-            line-height: 1;
-            letter-spacing: -2px;
-            text-shadow: 0 0 20px rgba(244, 164, 96, 0.5);
-        }
-        .countdown-unit {
-            font-size: 10px;
-            color: #a09080;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-top: 4px;
-        }
-        .countdown-separator {
-            font-family: 'SF Mono', 'Consolas', monospace;
-            font-size: 48px;
-            color: var(--display-accent);
-            font-weight: 300;
-            animation: separatorBlink 1s step-end infinite;
-            align-self: flex-start;
-            margin-top: 4px;
-        }
-        @keyframes separatorBlink {
-            0%,
-            100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.3;
-            }
-        }
-        .countdown-destination {
-            color: #e0d0b8;
-            font-size: 15px;
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-top: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .countdown-destination .arrow {
-            font-size: 18px;
-            animation: arrowPulse 1.5s ease-in-out infinite;
-        }
-        @keyframes arrowPulse {
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-            50% {
-                transform: translateX(6px);
-            }
-        }
-        .progress-bar-container {
-            width: 280px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #e8754a, #f4a460, #ffcc80);
-            border-radius: 2px;
-            transition: width 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
-            box-shadow: 0 0 8px rgba(244, 164, 96, 0.5);
-        }
+  .digit.pulse { color: var(--amber); }
 
-        /* ============ ARRIVED MESSAGE ============ */
-        .arrived-message {
-            display: none;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 40;
-            background: rgba(20, 15, 10, 0.9);
-            border: 2px solid #f4a460;
-            border-radius: 20px;
-            padding: 30px 40px;
-            text-align: center;
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
-            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-        .arrived-message.visible {
-            display: block;
-        }
-        @keyframes popIn {
-            0% {
-                transform: translate(-50%, -50%) scale(0.5);
-                opacity: 0;
-            }
-            100% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 1;
-            }
-        }
-        .arrived-icon {
-            font-size: 60px;
-            animation: bounceIcon 0.8s ease-in-out infinite;
-        }
-        @keyframes bounceIcon {
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-18px);
-            }
-        }
-        .arrived-title {
-            color: #f4a460;
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-top: 10px;
-        }
-        .arrived-subtitle {
-            color: #c4a882;
-            font-size: 16px;
-            margin-top: 6px;
-            letter-spacing: 2px;
-        }
+  .unit-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.6rem, 1.1vw, 0.9rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rail);
+  }
 
-        /* ============ SIGNAL LIGHTS ============ */
-        .signal-post {
-            position: absolute;
-            bottom: 24%;
-            z-index: 18;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .signal-post.p1 {
-            left: 18%;
-        }
-        .signal-post.p2 {
-            left: 50%;
-        }
-        .signal-post.p3 {
-            left: 72%;
-        }
-        .signal-pole {
-            width: 3px;
-            height: 40px;
-            background: #4a3a2a;
-            border-radius: 1px;
-        }
-        .signal-light {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            margin: 2px 0;
-        }
-        .signal-light.green {
-            background: #2ecc40;
-            box-shadow: 0 0 8px 3px rgba(46, 204, 64, 0.5);
-            animation: signalGreenBlink 3s ease-in-out infinite;
-        }
-        .signal-light.red {
-            background: #cc2e2e;
-            box-shadow: 0 0 6px 2px rgba(204, 46, 46, 0.4);
-            animation: signalRedBlink 4s ease-in-out infinite;
-            animation-delay: 1.5s;
-        }
-        @keyframes signalGreenBlink {
-            0%,
-            90%,
-            100% {
-                opacity: 1;
-            }
-            95% {
-                opacity: 0.2;
-            }
-        }
-        @keyframes signalRedBlink {
-            0%,
-            80%,
-            100% {
-                opacity: 0.5;
-            }
-            85%,
-            95% {
-                opacity: 1;
-            }
-        }
+  .colon {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5.5vw, 5.5rem);
+    color: var(--rail);
+    padding-bottom: 1.5rem;
+    opacity: 0.6;
+    animation: blink 1s step-end infinite;
+  }
 
-        /* ============ TREES ============ */
-        .tree {
-            position: absolute;
-            bottom: 24%;
-            z-index: 8;
-            pointer-events: none;
-        }
-        .tree-trunk {
-            width: 5px;
-            height: 25px;
-            background: #4a3020;
-            margin: 0 auto;
-            border-radius: 2px;
-        }
-        .tree-canopy {
-            width: 35px;
-            height: 40px;
-            background: #2d552d;
-            border-radius: 50% 50% 40% 40%;
-            position: relative;
-            top: -8px;
-            left: 50%;
-            transform: translateX(-50%);
-            box-shadow: inset 0 -10px 15px rgba(0, 0, 0, 0.2);
-        }
-        .tree:nth-child(1) {
-            left: 8%;
-        }
-        .tree:nth-child(2) {
-            left: 25%;
-        }
-        .tree:nth-child(3) {
-            left: 42%;
-        }
-        .tree:nth-child(4) {
-            left: 58%;
-        }
-        .tree:nth-child(5) {
-            left: 68%;
-        }
+  @keyframes blink {
+    0%,100% { opacity: 0.6; }
+    50%      { opacity: 0.1; }
+  }
 
-        /* ============ RESPONSIVE ============ */
-        @media (max-width: 768px) {
-            .countdown-number {
-                font-size: 32px;
-            }
-            .countdown-block {
-                min-width: 40px;
-            }
-            .countdown-separator {
-                font-size: 28px;
-                margin-top: 2px;
-            }
-            .countdown-panel {
-                padding: 12px 18px 10px;
-                border-radius: 12px;
-            }
-            .countdown-label {
-                font-size: 10px;
-                letter-spacing: 2px;
-            }
-            .loco-body {
-                width: 80px;
-                height: 32px;
-            }
-            .locomotive {
-                width: 80px;
-                height: 42px;
-            }
-            .carriage {
-                width: 55px;
-                height: 36px;
-            }
-            .station-platform {
-                width: 120px;
-                height: 20px;
-            }
-            .station-building {
-                width: 70px;
-                height: 55px;
-            }
-            .station-sign {
-                font-size: 10px;
-                padding: 4px 10px;
-                top: -28px;
-            }
-            .moon {
-                width: 40px;
-                height: 40px;
-                top: 6%;
-                right: 8%;
-            }
-        }
-    </style>
+  .status-bar {
+    margin-top: 2vh;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+    letter-spacing: 0.15em;
+    color: var(--rail);
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--signal-grn);
+    box-shadow: 0 0 8px var(--signal-grn);
+    animation: sdot 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes sdot {
+    0%,100% { box-shadow: 0 0 8px var(--signal-grn); }
+    50%      { box-shadow: 0 0 18px var(--signal-grn); }
+  }
+
+  .progress-track {
+    margin-top: 2.5vh;
+    width: clamp(280px, 62vw, 860px);
+    height: 3px;
+    background: rgba(138,154,176,0.14);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+    border-radius: 2px;
+    transition: width 1s linear;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.55rem;
+    width: clamp(280px, 62vw, 860px);
+    font-size: clamp(0.58rem, 0.95vw, 0.72rem);
+    letter-spacing: 0.13em;
+    color: rgba(138,154,176,0.45);
+    text-transform: uppercase;
+  }
+
+  .scene-wrap {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 44vh;
+    z-index: 5;
+    overflow: hidden;
+  }
+
+  #scene-svg { width: 100%; height: 100%; }
+
+  .arrived-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6,13,26,0.92);
+    text-align: center;
+  }
+
+  .arrived-overlay.show { display: flex; }
+
+  .arrived-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 8vw, 7rem);
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    animation: glow 2s ease-in-out infinite;
+  }
+
+  .arrived-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 300;
+    font-size: clamp(1rem, 2.5vw, 2rem);
+    letter-spacing: 0.3em;
+    color: var(--steam);
+    margin-top: 1rem;
+    text-transform: uppercase;
+  }
+
+  .arrived-note {
+    margin-top: 1.5rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+    color: var(--rail);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  @keyframes glow {
+    0%,100% { text-shadow: 0 0 40px var(--amber); }
+    50%      { text-shadow: 0 0 90px var(--amber), 0 0 140px #ffcc55; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .colon { animation: none; opacity: 0.5; }
+    .status-dot { animation: none; }
+  }
+</style>
 </head>
 <body>
-    <div class="scene" id="scene">
-        <!-- Sky -->
-        <div class="sky" id="sky"></div>
 
-        <!-- Stars -->
-        <div class="stars" id="stars"></div>
+<canvas id="sky-canvas"></canvas>
 
-        <!-- Moon -->
-        <div class="moon"></div>
+<div class="upper">
+  <div class="journey-label">Journey to hometown</div>
+  <div class="route-line">
+    <span>Dhaka</span>
+    <span style="color:var(--amber);font-size:0.85em;">⟶</span>
+    <span class="route-dot"></span>
+    <span>Thakurgaon</span>
+  </div>
 
-        <!-- Clouds -->
-        <div class="clouds" id="clouds"></div>
-
-        <!-- Distant Hills -->
-        <div class="hills">
-            <div class="hill"></div>
-            <div class="hill"></div>
-            <div class="hill"></div>
-            <div class="hill"></div>
-            <div class="hill"></div>
-        </div>
-
-        <!-- Ground -->
-        <div class="ground">
-            <div class="ground-texture"></div>
-        </div>
-
-        <!-- Trees -->
-        <div class="tree" style="left:6%;"><div class="tree-canopy"></div><div class="tree-trunk"></div></div>
-        <div class="tree" style="left:22%;"><div class="tree-canopy" style="width:30px;height:34px;"></div><div class="tree-trunk" style="height:20px;"></div></div>
-        <div class="tree" style="left:40%;"><div class="tree-canopy"></div><div class="tree-trunk"></div></div>
-        <div class="tree" style="left:55%;"><div class="tree-canopy" style="width:38px;height:44px;"></div><div class="tree-trunk" style="height:28px;"></div></div>
-        <div class="tree" style="left:66%;"><div class="tree-canopy" style="width:28px;height:32px;"></div><div class="tree-trunk" style="height:18px;"></div></div>
-
-        <!-- Signal Posts -->
-        <div class="signal-post p1">
-            <div class="signal-light green"></div>
-            <div class="signal-light red"></div>
-            <div class="signal-pole"></div>
-        </div>
-        <div class="signal-post p2">
-            <div class="signal-light green"></div>
-            <div class="signal-light red"></div>
-            <div class="signal-pole"></div>
-        </div>
-        <div class="signal-post p3">
-            <div class="signal-light green"></div>
-            <div class="signal-light red"></div>
-            <div class="signal-pole"></div>
-        </div>
-
-        <!-- Railway Track -->
-        <div class="track-area">
-            <div class="track-gravel"></div>
-            <div class="track-sleepers"></div>
-            <div class="rail rail-top"></div>
-            <div class="rail rail-bottom"></div>
-        </div>
-
-        <!-- Train -->
-        <div class="train-container" id="trainContainer">
-            <!-- Carriage 2 -->
-            <div class="carriage">
-                <div class="carriage-body"></div>
-                <div class="carriage-windows">
-                    <div class="carriage-window"></div>
-                    <div class="carriage-window"></div>
-                    <div class="carriage-window"></div>
-                </div>
-                <div class="carriage-wheel cw1"></div>
-                <div class="carriage-wheel cw2"></div>
-            </div>
-            <div class="connector"></div>
-            <!-- Carriage 1 -->
-            <div class="carriage">
-                <div class="carriage-body"></div>
-                <div class="carriage-windows">
-                    <div class="carriage-window"></div>
-                    <div class="carriage-window"></div>
-                    <div class="carriage-window"></div>
-                </div>
-                <div class="carriage-wheel cw1"></div>
-                <div class="carriage-wheel cw2"></div>
-            </div>
-            <div class="connector"></div>
-            <!-- Locomotive -->
-            <div class="locomotive">
-                <div class="loco-chimney"></div>
-                <div class="loco-cabin">
-                    <div class="loco-cabin-window"></div>
-                </div>
-                <div class="loco-body"></div>
-                <div class="loco-headlight"></div>
-                <div class="loco-cowcatcher"></div>
-                <div class="loco-wheel w1"></div>
-                <div class="loco-wheel w2"></div>
-                <div class="loco-wheel w3"></div>
-                <div class="loco-wheel w4"></div>
-            </div>
-            <!-- Smoke -->
-            <div class="smoke-container" id="smokeContainer"></div>
-        </div>
-
-        <!-- Station -->
-        <div class="station" id="station">
-            <div class="station-sign">THAKURGAON</div>
-            <div class="station-lamp"></div>
-            <div class="station-roof"></div>
-            <div class="station-building">
-                <div class="station-window"></div>
-                <div class="station-window"></div>
-            </div>
-            <div class="station-platform"></div>
-        </div>
-
-        <!-- Countdown Display -->
-        <div class="countdown-overlay" id="countdownOverlay">
-            <div class="countdown-panel">
-                <div class="countdown-label">🚂 Journey Ends In</div>
-                <div class="countdown-digits">
-                    <div class="countdown-block">
-                        <div class="countdown-number" id="days">00</div>
-                        <div class="countdown-unit">Days</div>
-                    </div>
-                    <div class="countdown-separator">:</div>
-                    <div class="countdown-block">
-                        <div class="countdown-number" id="hours">00</div>
-                        <div class="countdown-unit">Hours</div>
-                    </div>
-                    <div class="countdown-separator">:</div>
-                    <div class="countdown-block">
-                        <div class="countdown-number" id="minutes">00</div>
-                        <div class="countdown-unit">Minutes</div>
-                    </div>
-                    <div class="countdown-separator">:</div>
-                    <div class="countdown-block">
-                        <div class="countdown-number" id="seconds">00</div>
-                        <div class="countdown-unit">Seconds</div>
-                    </div>
-                </div>
-                <div class="countdown-destination">
-                    <span>Dhaka</span>
-                    <span class="arrow">→</span>
-                    <span>Thakurgaon</span>
-                </div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="progressBar" style="width: 0%;"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Arrived Message -->
-        <div class="arrived-message" id="arrivedMessage">
-            <div class="arrived-icon">🚉</div>
-            <div class="arrived-title">You've Arrived!</div>
-            <div class="arrived-subtitle">Welcome to Thakurgaon 🎉</div>
-            <div class="arrived-subtitle" style="font-size:13px;margin-top:8px;color:#a09080;">Time to go home!</div>
-        </div>
+  <div class="countdown-wrap">
+    <div class="unit">
+      <div class="digit-block"><span class="digit" id="d-days">00</span></div>
+      <div class="unit-label">Days</div>
     </div>
+    <span class="colon">:</span>
+    <div class="unit">
+      <div class="digit-block"><span class="digit" id="d-hours">00</span></div>
+      <div class="unit-label">Hours</div>
+    </div>
+    <span class="colon">:</span>
+    <div class="unit">
+      <div class="digit-block"><span class="digit" id="d-mins">00</span></div>
+      <div class="unit-label">Minutes</div>
+    </div>
+    <span class="colon">:</span>
+    <div class="unit">
+      <div class="digit-block"><span class="digit" id="d-secs">00</span></div>
+      <div class="unit-label">Seconds</div>
+    </div>
+  </div>
 
-    <script>
-        // ╔══════════════════════════════════════════════════════════════╗
-        // ║             CONFIGURABLE DEADLINE - TWEAK HERE             ║
-        // ╚══════════════════════════════════════════════════════════════╝
-        // All times are in Asia/Dhaka timezone (Bangladesh Standard Time, UTC+6)
-        // Month is 1-indexed (1=January, 7=July, 12=December)
-        // Use 24-hour format for hours (19 = 7:30 PM)
+  <div class="status-bar">
+    <span class="status-dot"></span>
+    <span id="status-text">Train on schedule — departure pending</span>
+  </div>
 
-        const DEADLINE = {
-            year: 2026,
-            month: 7, // July
-            day: 31,
-            hour: 19, // 7:30 PM
-            minute: 30,
-            second: 0,
-        };
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+  <div class="progress-labels">
+    <span>21 Jul — Coaching begins</span>
+    <span>31 Jul 19:30 — Departure</span>
+  </div>
+</div>
 
-        const JOURNEY_START = {
-            year: 2026,
-            month: 7, // July
-            day: 21,
-            hour: 0,
-            minute: 0,
-            second: 0,
-        };
+<!-- Railway scene -->
+<div class="scene-wrap">
+<svg id="scene-svg" viewBox="0 0 1600 430" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#060d1a"/>
+      <stop offset="100%" stop-color="#1a3a5c"/>
+    </linearGradient>
+    <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a2e1a"/>
+      <stop offset="100%" stop-color="#0f1a0f"/>
+    </linearGradient>
+    <radialGradient id="gLamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe87c" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gHeadlight" cx="20%" cy="50%" r="80%">
+      <stop offset="0%" stop-color="#ffe87c" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="fSteam" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5"/>
+    </filter>
+    <filter id="fGlow" x="-15%" y="-30%" width="140%" height="170%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
 
-        // ╔══════════════════════════════════════════════════════════════╗
-        // ║                      END OF CONFIG                        ║
-        // ╚══════════════════════════════════════════════════════════════╝
+  <!-- Background -->
+  <rect width="1600" height="430" fill="url(#gSky)"/>
 
-        // Create Date objects (local time - user is in Dhaka so this is Asia/Dhaka)
-        const deadlineDate = new Date(
-            DEADLINE.year,
-            DEADLINE.month - 1,
-            DEADLINE.day,
-            DEADLINE.hour,
-            DEADLINE.minute,
-            DEADLINE.second
-        );
-        const journeyStartDate = new Date(
-            JOURNEY_START.year,
-            JOURNEY_START.month - 1,
-            JOURNEY_START.day,
-            JOURNEY_START.hour,
-            JOURNEY_START.minute,
-            JOURNEY_START.second
-        );
+  <!-- Distant hills -->
+  <path d="M0,290 Q180,230 380,255 Q580,275 780,220 Q980,165 1180,240 Q1380,275 1600,255 L1600,430 L0,430 Z"
+        fill="#0c1c0c" opacity="0.55"/>
 
-        const TOTAL_DURATION_MS = deadlineDate.getTime() - journeyStartDate.getTime();
+  <!-- Ground -->
+  <rect x="0" y="330" width="1600" height="100" fill="url(#gGround)"/>
 
-        // DOM elements
-        const trainContainer = document.getElementById('trainContainer');
-        const progressBar = document.getElementById('progressBar');
-        const daysEl = document.getElementById('days');
-        const hoursEl = document.getElementById('hours');
-        const minutesEl = document.getElementById('minutes');
-        const secondsEl = document.getElementById('seconds');
-        const arrivedMessage = document.getElementById('arrivedMessage');
-        const countdownOverlay = document.getElementById('countdownOverlay');
-        const skyEl = document.getElementById('sky');
-        const smokeContainer = document.getElementById('smokeContainer');
-        const starsContainer = document.getElementById('stars');
-        const cloudsContainer = document.getElementById('clouds');
+  <!-- ── PLATFORM (fixed, right side) ── -->
+  <!-- Platform slab -->
+  <rect x="1240" y="298" width="390" height="34" rx="2" fill="#253545"/>
+  <rect x="1240" y="296" width="390" height="4" rx="1" fill="#3d5570"/>
+  <!-- Platform edge detail tiles -->
+  <line x1="1260" y1="298" x2="1260" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1310" y1="298" x2="1310" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1360" y1="298" x2="1360" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1410" y1="298" x2="1410" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1460" y1="298" x2="1460" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1510" y1="298" x2="1510" y2="332" stroke="#2a3f55" stroke-width="1"/>
+  <line x1="1560" y1="298" x2="1560" y2="332" stroke="#2a3f55" stroke-width="1"/>
 
-        // Generate stars
-        function generateStars() {
-            const fragment = document.createDocumentFragment();
-            const count = 80;
-            for (let i = 0; i < count; i++) {
-                const star = document.createElement('div');
-                star.classList.add('star');
-                const size = Math.random() * 2.5 + 1;
-                star.style.width = size + 'px';
-                star.style.height = size + 'px';
-                star.style.left = Math.random() * 95 + '%';
-                star.style.top = Math.random() * 85 + '%';
-                star.style.setProperty('--twinkle-dur', (Math.random() * 3 + 2) + 's');
-                star.style.setProperty('--twinkle-delay', (Math.random() * 4) + 's');
-                star.style.opacity = Math.random() * 0.6 + 0.2;
-                fragment.appendChild(star);
-            }
-            starsContainer.appendChild(fragment);
-        }
+  <!-- Station building -->
+  <rect x="1360" y="180" width="240" height="118" rx="3" fill="#1b2d40"/>
+  <!-- Roof -->
+  <rect x="1348" y="172" width="264" height="14" rx="2" fill="#243548"/>
+  <!-- Gable top -->
+  <polygon points="1360,172 1480,145 1600,172" fill="#1e2e40"/>
+  <line x1="1360" y1="172" x2="1480" y2="145" stroke="#2a3f58" stroke-width="1.5"/>
+  <line x1="1480" y1="145" x2="1600" y2="172" stroke="#2a3f58" stroke-width="1.5"/>
 
-        // Generate clouds
-        function generateClouds() {
-            const fragment = document.createDocumentFragment();
-            const cloudData = [
-                { top: '8%', width: 180, height: 45, drift: 90, delay: 0 },
-                { top: '15%', width: 140, height: 35, drift: 110, delay: 15 },
-                { top: '5%', width: 200, height: 50, drift: 100, delay: 30 },
-                { top: '22%', width: 120, height: 30, drift: 130, delay: 45 },
-                { top: '12%', width: 160, height: 40, drift: 95, delay: 55 },
-                { top: '18%', width: 150, height: 38, drift: 105, delay: 70 },
-            ];
-            cloudData.forEach(data => {
-                const cloud = document.createElement('div');
-                cloud.classList.add('cloud');
-                cloud.style.top = data.top;
-                cloud.style.left = '-' + (data.width + 50) + 'px';
-                cloud.style.width = data.width + 'px';
-                cloud.style.height = data.height + 'px';
-                cloud.style.setProperty('--drift-dur', data.drift + 's');
-                cloud.style.animationDelay = '-' + data.delay + 's';
-                fragment.appendChild(cloud);
-            });
-            cloudsContainer.appendChild(fragment);
-        }
+  <!-- Station name board -->
+  <rect x="1378" y="200" width="204" height="48" rx="3" fill="#091525"/>
+  <rect x="1380" y="202" width="200" height="44" rx="2" fill="#0e1f32" stroke="#f5a623" stroke-width="1.5"/>
+  <text x="1480" y="220" text-anchor="middle" font-family="Rajdhani, sans-serif"
+        font-weight="300" font-size="10" fill="#8a9ab0" letter-spacing="3">BANGLADESH RAILWAY</text>
+  <text x="1480" y="238" text-anchor="middle" font-family="Rajdhani, sans-serif"
+        font-weight="700" font-size="16" fill="#f5a623" letter-spacing="2.5">THAKURGAON</text>
 
-        // Generate smoke particles
-        function generateSmokeParticles() {
-            const fragment = document.createDocumentFragment();
-            for (let i = 0; i < 8; i++) {
-                const particle = document.createElement('div');
-                particle.classList.add('smoke-particle');
-                particle.style.setProperty('--smoke-dur', (Math.random() * 1.5 + 1.8) + 's');
-                particle.style.setProperty('--smoke-delay', (Math.random() * 2) + 's');
-                particle.style.left = (Math.random() * 8 - 4) + 'px';
-                fragment.appendChild(particle);
-            }
-            smokeContainer.appendChild(fragment);
-        }
+  <!-- Station windows -->
+  <rect x="1375" y="260" width="32" height="24" rx="1" fill="#1a4566" stroke="#1f5580" stroke-width="1"/>
+  <rect x="1418" y="260" width="32" height="24" rx="1" fill="#1a4566" stroke="#1f5580" stroke-width="1"/>
+  <rect x="1461" y="260" width="32" height="24" rx="1" fill="#1a4566" stroke="#1f5580" stroke-width="1"/>
+  <!-- window glow -->
+  <rect x="1376" y="261" width="14" height="8" rx="0.5" fill="#ffe87c" opacity="0.14"/>
+  <rect x="1419" y="261" width="14" height="8" rx="0.5" fill="#ffe87c" opacity="0.14"/>
+  <rect x="1462" y="261" width="14" height="8" rx="0.5" fill="#ffe87c" opacity="0.14"/>
+  <!-- Station door -->
+  <rect x="1507" y="264" width="24" height="34" rx="1" fill="#0d1e2f" stroke="#1f3555" stroke-width="1"/>
+  <rect x="1513" y="270" width="5" height="22" rx="0.5" fill="#1a3550"/>
+  <rect x="1520" y="270" width="5" height="22" rx="0.5" fill="#1a3550"/>
 
-        // Initialize scene elements
-        generateStars();
-        generateClouds();
-        generateSmokeParticles();
+  <!-- Platform lamp posts -->
+  <g id="lamp1">
+    <line x1="1278" y1="218" x2="1278" y2="296" stroke="#3a4a5a" stroke-width="3.5"/>
+    <line x1="1278" y1="218" x2="1300" y2="224" stroke="#3a4a5a" stroke-width="2"/>
+    <circle cx="1302" cy="224" r="8" fill="#ffe87c" opacity="0.95"/>
+    <ellipse cx="1302" cy="234" rx="35" ry="14" fill="url(#gLamp)" opacity="0.55"/>
+  </g>
+  <g id="lamp2">
+    <line x1="1440" y1="205" x2="1440" y2="296" stroke="#3a4a5a" stroke-width="3.5"/>
+    <line x1="1440" y1="205" x2="1462" y2="211" stroke="#3a4a5a" stroke-width="2"/>
+    <circle cx="1464" cy="211" r="8" fill="#ffe87c" opacity="0.95"/>
+    <ellipse cx="1464" cy="221" rx="35" ry="14" fill="url(#gLamp)" opacity="0.55"/>
+  </g>
 
-        // Get track boundaries for train positioning
-        function getTrackBounds() {
-            const viewportWidth = window.innerWidth;
-            const trackStartPct = 0.03; // Train front at 3% from left at journey start
-            const trackEndPct = 0.78; // Train front at 78% from left at journey end (station)
-            const trackStartX = viewportWidth * trackStartPct;
-            const trackEndX = viewportWidth * trackEndPct;
-            const trackLength = trackEndX - trackStartX;
-            // Train total width approx (locomotive 110px + carriage 75px + carriage 75px + connectors + gaps)
-            const trainWidth = 110 + 75 + 75 + 8 + 8 + 6 + 6; // ~288px
-            return { trackStartX, trackEndX, trackLength, trainWidth, viewportWidth };
-        }
+  <!-- Signal post near platform entrance -->
+  <line x1="1232" y1="238" x2="1232" y2="330" stroke="#4a5a6a" stroke-width="4"/>
+  <rect x="1220" y="236" width="22" height="42" rx="2" fill="#182838"/>
+  <circle cx="1231" cy="246" r="6" fill="#222" id="sig-red"/>
+  <circle cx="1231" cy="259" r="6" fill="#222" id="sig-amber-light"/>
+  <circle cx="1231" cy="272" r="6" fill="#22cc66" id="sig-green"/>
+  <!-- signal arm -->
+  <line x1="1232" y1="238" x2="1215" y2="230" stroke="#4a5a6a" stroke-width="2"/>
 
-        // Update the countdown and train position
-        function updateCountdown() {
-            const now = Date.now();
-            const remainingMs = deadlineDate.getTime() - now;
-            const elapsedMs = now - journeyStartDate.getTime();
-            const progress = Math.max(0, Math.min(1, elapsedMs / TOTAL_DURATION_MS));
+  <!-- ── TRACKS ── -->
+  <!-- Left rail -->
+  <path d="M-100,322 Q700,314 1640,310" stroke="#556070" stroke-width="4.5" fill="none"/>
+  <!-- Right rail -->
+  <path d="M-100,340 Q700,332 1640,328" stroke="#556070" stroke-width="4.5" fill="none"/>
+  <!-- Sleepers -->
+  <g id="sleepers" fill="#4a3520"></g>
 
-            if (remainingMs <= 0) {
-                // Countdown finished - train has arrived
-                daysEl.textContent = '00';
-                hoursEl.textContent = '00';
-                minutesEl.textContent = '00';
-                secondsEl.textContent = '00';
-                progressBar.style.width = '100%';
+  <!-- ── TRAIN GROUP ── -->
+  <g id="train-group" filter="url(#fGlow)">
 
-                // Position train at the station
-                const { trackEndX, trainWidth } = getTrackBounds();
-                trainContainer.style.left = (trackEndX - trainWidth) + 'px';
+    <!-- Headlight cone (pointing right, origin at loco nose) -->
+    <polygon id="headlight-beam" points="-200,260 -80,220 -80,300"
+             fill="url(#gHeadlight)" opacity="0.3"/>
 
-                // Show arrived message
-                arrivedMessage.classList.add('visible');
-                countdownOverlay.style.opacity = '0.6';
+    <!-- ── LOCOMOTIVE ── -->
+    <!-- Main body -->
+    <rect x="-200" y="222" width="200" height="78" rx="4" fill="#192e48"/>
+    <!-- Amber livery stripe -->
+    <rect x="-200" y="222" width="200" height="9" rx="4" fill="#f5a623"/>
+    <!-- Second stripe -->
+    <rect x="-100" y="260" width="96" height="4" fill="#f5a623" opacity="0.5"/>
+    <!-- Lower skirt -->
+    <rect x="-196" y="283" width="192" height="17" rx="2" fill="#112030"/>
+    <!-- Angled front face -->
+    <polygon points="-200,222 -158,222 -138,235 -138,300 -200,300" fill="#142438"/>
+    <!-- Front grille -->
+    <rect x="-198" y="242" width="54" height="33" rx="2" fill="#0c1c30"/>
+    <line x1="-196" y1="247" x2="-146" y2="247" stroke="#1e3a58" stroke-width="1.5"/>
+    <line x1="-196" y1="254" x2="-146" y2="254" stroke="#1e3a58" stroke-width="1.5"/>
+    <line x1="-196" y1="261" x2="-146" y2="261" stroke="#1e3a58" stroke-width="1.5"/>
+    <line x1="-196" y1="268" x2="-146" y2="268" stroke="#1e3a58" stroke-width="1.5"/>
+    <!-- Number plate -->
+    <rect x="-196" y="277" width="50" height="16" rx="1" fill="#091525" stroke="#f5a623" stroke-width="1"/>
+    <text x="-171" y="288.5" text-anchor="middle" font-family="Rajdhani" font-size="9.5"
+          fill="#f5a623" letter-spacing="1">BR-7842</text>
+    <!-- Headlights -->
+    <circle cx="-148" cy="234" r="7.5" fill="#ffe87c"/>
+    <circle cx="-148" cy="288" r="5.5" fill="#ffe87c" opacity="0.9"/>
+    <ellipse cx="-128" cy="234" rx="28" ry="16" fill="#ffe87c" opacity="0.07"/>
+    <!-- Cab windows -->
+    <rect x="-130" y="228" width="38" height="30" rx="2" fill="#1a4060" stroke="#1f5580" stroke-width="1"/>
+    <rect x="-82"  y="228" width="38" height="30" rx="2" fill="#1a4060" stroke="#1f5580" stroke-width="1"/>
+    <rect x="-128" y="230" width="14" height="10" rx="1" fill="#ffe87c" opacity="0.13"/>
+    <rect x="-80"  y="230" width="14" height="10" rx="1" fill="#ffe87c" opacity="0.13"/>
+    <!-- Chimney -->
+    <rect x="-88" y="212" width="11" height="12" rx="1" fill="#1e3248"/>
+    <rect x="-90" y="210" width="15" height="4"  rx="1" fill="#253a52"/>
+    <!-- Coupler front -->
+    <rect x="-210" y="272" width="12" height="14" rx="1" fill="#304050"/>
+    <!-- Handrails -->
+    <line x1="-195" y1="222" x2="-195" y2="240" stroke="#f5a623" stroke-width="1.5" opacity="0.6"/>
+    <line x1="-5"   y1="222" x2="-5"   y2="240" stroke="#f5a623" stroke-width="1.5" opacity="0.6"/>
 
-                // Stop smoke
-                smokeContainer.style.display = 'none';
+    <!-- Wheels loco -->
+    <!-- 3 big driver wheels -->
+    <circle cx="-162" cy="304" r="18" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="2"/>
+    <line x1="-162" y1="287" x2="-162" y2="321" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-147" y1="291" x2="-177" y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-177" y1="291" x2="-147" y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <circle cx="-162" cy="304" r="5" fill="#f5a623"/>
 
-                // Change sky to warmer arrival colors
-                skyEl.style.background = 'linear-gradient(180deg, #2a1a3e 0%, #4a2a4a 30%, #c44a3a 60%, #e8754a 80%, #f4a460 100%)';
+    <circle cx="-100" cy="304" r="18" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="2"/>
+    <line x1="-100" y1="287" x2="-100" y2="321" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-85"  y1="291" x2="-115" y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-115" y1="291" x2="-85"  y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <circle cx="-100" cy="304" r="5" fill="#f5a623"/>
 
-                return;
-            }
+    <circle cx="-38" cy="304" r="18" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="2"/>
+    <line x1="-38" y1="287" x2="-38" y2="321" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-23" y1="291" x2="-53"  y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <line x1="-53" y1="291" x2="-23"  y2="317" stroke="#3a4a5a" stroke-width="2"/>
+    <circle cx="-38" cy="304" r="5" fill="#f5a623"/>
+    <!-- small bogie wheels -->
+    <circle cx="-185" cy="309" r="10" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <circle cx="-12"  cy="309" r="10" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
 
-            // Calculate remaining time units
-            const totalSeconds = Math.floor(remainingMs / 1000);
-            const d = Math.floor(totalSeconds / 86400);
-            const h = Math.floor((totalSeconds % 86400) / 3600);
-            const m = Math.floor((totalSeconds % 3600) / 60);
-            const s = totalSeconds % 60;
+    <!-- Steam group (animated by JS) -->
+    <g id="steam-group"></g>
 
-            // Update display
-            daysEl.textContent = String(d).padStart(2, '0');
-            hoursEl.textContent = String(h).padStart(2, '0');
-            minutesEl.textContent = String(m).padStart(2, '0');
-            secondsEl.textContent = String(s).padStart(2, '0');
+    <!-- ── CARRIAGE 1 ── -->
+    <rect x="4"   y="228" width="172" height="70" rx="3" fill="#14273a"/>
+    <rect x="4"   y="228" width="172" height="7"  rx="3" fill="#f5a623" opacity="0.45"/>
+    <rect x="4"   y="285" width="172" height="13" rx="2" fill="#0c1e2e"/>
+    <!-- windows -->
+    <rect x="15"  y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="48"  y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="81"  y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="114" y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="147" y="240" width="22" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="16"  y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.13"/>
+    <rect x="49"  y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.13"/>
+    <rect x="82"  y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.13"/>
+    <rect x="115" y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.13"/>
+    <!-- lower windows -->
+    <rect x="15"  y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="48"  y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="81"  y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="114" y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <!-- wheels -->
+    <circle cx="38"  cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="38"  y1="291" x2="38"  y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="28"  y1="294" x2="48"  y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="48"  y1="294" x2="28"  y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="38"  cy="304" r="4" fill="#304050"/>
+    <circle cx="142" cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="142" y1="291" x2="142" y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="132" y1="294" x2="152" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="152" y1="294" x2="132" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="142" cy="304" r="4" fill="#304050"/>
 
-            // Update progress bar
-            const progressPercent = (progress * 100).toFixed(2);
-            progressBar.style.width = progressPercent + '%';
+    <!-- ── CARRIAGE 2 ── -->
+    <rect x="180" y="228" width="172" height="70" rx="3" fill="#14273a"/>
+    <rect x="180" y="228" width="172" height="7"  rx="3" fill="#f5a623" opacity="0.35"/>
+    <rect x="180" y="285" width="172" height="13" rx="2" fill="#0c1e2e"/>
+    <rect x="191" y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="224" y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="257" y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="290" y="240" width="25" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="323" y="240" width="22" height="19" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="192" y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.11"/>
+    <rect x="225" y="241" width="11" height="7"  rx="0.5" fill="#ffe87c" opacity="0.11"/>
+    <rect x="191" y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="224" y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="257" y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="290" y="264" width="25" height="15" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <circle cx="214" cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="214" y1="291" x2="214" y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="204" y1="294" x2="224" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="224" y1="294" x2="204" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="214" cy="304" r="4" fill="#304050"/>
+    <circle cx="318" cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="318" y1="291" x2="318" y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="308" y1="294" x2="328" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="328" y1="294" x2="308" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="318" cy="304" r="4" fill="#304050"/>
 
-            // Update train position
-            const { trackStartX, trackLength, trainWidth } = getTrackBounds();
-            const trainFrontX = trackStartX + progress * trackLength;
-            const trainLeftX = trainFrontX - trainWidth;
-            trainContainer.style.left = trainLeftX + 'px';
+    <!-- ── CARRIAGE 3 (tail) ── -->
+    <rect x="356" y="231" width="160" height="66" rx="3" fill="#112030"/>
+    <rect x="356" y="231" width="160" height="6"  rx="3" fill="#f5a623" opacity="0.25"/>
+    <rect x="356" y="284" width="160" height="13" rx="2" fill="#0a1828"/>
+    <rect x="366" y="242" width="23" height="17" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="397" y="242" width="23" height="17" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="428" y="242" width="23" height="17" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="459" y="242" width="23" height="17" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="366" y="263" width="23" height="14" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="397" y="263" width="23" height="14" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <rect x="428" y="263" width="23" height="14" rx="1" fill="#1a4060" stroke="#1f5080" stroke-width="0.8"/>
+    <!-- rear red lamps -->
+    <circle cx="518" cy="249" r="5.5" fill="#cc2222"/>
+    <ellipse cx="518" cy="249" rx="14" ry="9" fill="#cc2222" opacity="0.18"/>
+    <circle cx="518" cy="270" r="5.5" fill="#cc2222" opacity="0.7"/>
+    <!-- Rear coupler -->
+    <rect x="516" y="278" width="12" height="14" rx="1" fill="#304050"/>
+    <!-- tail wheels -->
+    <circle cx="390" cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="390" y1="291" x2="390" y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="380" y1="294" x2="400" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="400" y1="294" x2="380" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="390" cy="304" r="4" fill="#304050"/>
+    <circle cx="494" cy="304" r="14" fill="#0d1a2a" stroke="#4a5a6a" stroke-width="1.5"/>
+    <line x1="494" y1="291" x2="494" y2="317" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="484" y1="294" x2="504" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <line x1="504" y1="294" x2="484" y2="314" stroke="#3a4a5a" stroke-width="1.5"/>
+    <circle cx="494" cy="304" r="4" fill="#304050"/>
 
-            // Dynamically adjust sky colors based on progress (day → evening)
-            const skyProgress = progress;
-            const r1 = Math.round(26 + skyProgress * 20); // 26 → 46
-            const g1 = Math.round(26 + skyProgress * 5); // 26 → 31
-            const b1 = Math.round(62 - skyProgress * 15); // 62 → 47
-            const r2 = Math.round(61 + skyProgress * 15);
-            const g2 = Math.round(43 + skyProgress * 5);
-            const b2 = Math.round(90 - skyProgress * 20);
-            skyEl.style.background = `
-                linear-gradient(180deg,
-                    rgb(${r1},${g1},${b1}) 0%,
-                    rgb(${r2},${g2},${b2}) 35%,
-                    #e8754a 70%,
-                    #f4a460 90%,
-                    #f9d8b4 100%)
-            `;
+  </g><!-- end train-group -->
 
-            // Hide arrived message if visible
-            arrivedMessage.classList.remove('visible');
-            countdownOverlay.style.opacity = '1';
-            smokeContainer.style.display = 'block';
-        }
+  <!-- Foreground grass -->
+  <g fill="#1e3a1e" opacity="0.65">
+    <path d="M20,348 Q28,330 36,348"/>
+    <path d="M90,352 Q98,334 106,352"/>
+    <path d="M200,349 Q208,333 216,349"/>
+    <path d="M340,350 Q348,334 356,350"/>
+    <path d="M480,348 Q488,332 496,348"/>
+    <path d="M620,350 Q628,334 636,350"/>
+    <path d="M780,349 Q788,333 796,349"/>
+    <path d="M950,350 Q958,334 966,350"/>
+    <path d="M1100,348 Q1108,332 1116,348"/>
+    <path d="M1200,351 Q1208,335 1216,351"/>
+    <path d="M1530,349 Q1538,333 1546,349"/>
+    <path d="M1580,351 Q1588,335 1596,351"/>
+  </g>
 
-        // Handle window resize (recalculate train position)
-        function handleResize() {
-            updateCountdown();
-        }
+</svg>
+</div>
 
-        // Initial update
-        updateCountdown();
+<div class="arrived-overlay" id="arrived">
+  <div class="arrived-title">🚂 ARRIVED!</div>
+  <div class="arrived-sub">Thakurgaon — Home at last</div>
+  <div class="arrived-note">Coaching complete &nbsp;·&nbsp; Journey begins</div>
+</div>
 
-        // Update every second
-        const countdownInterval = setInterval(updateCountdown, 1000);
+<script>
+// ── Build sleepers ──
+(function() {
+  const g = document.getElementById('sleepers');
+  for (let x = -10; x < 1650; x += 40) {
+    const r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x', x); r.setAttribute('y', 319);
+    r.setAttribute('width', 26); r.setAttribute('height', 9); r.setAttribute('rx', 1);
+    g.appendChild(r);
+  }
+})();
 
-        // Handle resize
-        window.addEventListener('resize', handleResize);
+// ── Stars ──
+const skyCanvas = document.getElementById('sky-canvas');
+const ctx = skyCanvas.getContext('2d');
+let stars = [];
 
-        // Log info
-        console.log('🚂 Countdown to Thakurgaon initialized!');
-        console.log('📅 Deadline:', deadlineDate.toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }));
-        console.log('🕐 Total journey duration:', Math.round(TOTAL_DURATION_MS / 3600000), 'hours');
-        console.log('💡 Keep this page open full-screen (F11) for the best experience!');
-        console.log('⚙️  To change the deadline, edit the DEADLINE object at the top of the <script> section.');
-    </script>
+function resizeCanvas() {
+  skyCanvas.width  = window.innerWidth;
+  skyCanvas.height = window.innerHeight;
+}
+function makeStars() {
+  stars = Array.from({length: 280}, () => ({
+    x: Math.random() * skyCanvas.width,
+    y: Math.random() * skyCanvas.height * 0.62,
+    r: Math.random() * 1.5 + 0.25,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.35 + Math.random() * 0.9
+  }));
+}
+function drawStars(t) {
+  ctx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+  for (const s of stars) {
+    const a = 0.35 + 0.55 * Math.sin(s.phase + t * s.speed * 0.001);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(210,225,255,${a.toFixed(3)})`;
+    ctx.fill();
+  }
+}
+resizeCanvas(); makeStars();
+window.addEventListener('resize', () => { resizeCanvas(); makeStars(); });
+
+// ── Countdown ──
+const pad = n => String(Math.max(0,Math.floor(n))).padStart(2,'0');
+const elDays   = document.getElementById('d-days');
+const elHours  = document.getElementById('d-hours');
+const elMins   = document.getElementById('d-mins');
+const elSecs   = document.getElementById('d-secs');
+const elProg   = document.getElementById('prog-fill');
+const elStatus = document.getElementById('status-text');
+const arrived  = document.getElementById('arrived');
+const TOTAL_DURATION = DEADLINE - JOURNEY_START;
+let prevSec = -1;
+
+function tick() {
+  const now  = Date.now();
+  const diff = DEADLINE - now;
+  if (diff <= 0) {
+    ['d-days','d-hours','d-mins','d-secs'].forEach(id => document.getElementById(id).textContent = '00');
+    elProg.style.width = '100%';
+    arrived.classList.add('show');
+    positionTrain(1);
+    return;
+  }
+  const ts    = Math.floor(diff / 1000);
+  const days  = Math.floor(ts / 86400);
+  const hours = Math.floor((ts % 86400) / 3600);
+  const mins  = Math.floor((ts % 3600) / 60);
+  const secs  = ts % 60;
+
+  elDays.textContent  = pad(days);
+  elHours.textContent = pad(hours);
+  elMins.textContent  = pad(mins);
+  elSecs.textContent  = pad(secs);
+
+  if (secs !== prevSec) {
+    elSecs.classList.add('pulse');
+    setTimeout(() => elSecs.classList.remove('pulse'), 280);
+    prevSec = secs;
+  }
+
+  const progress = Math.min(1, Math.max(0, (now - JOURNEY_START) / TOTAL_DURATION));
+  elProg.style.width = (progress * 100).toFixed(4) + '%';
+
+  if      (days > 3)   elStatus.textContent = 'Train on schedule — departure pending';
+  else if (days > 0)   elStatus.textContent = `Approaching departure — ${days}d ${hours}h remaining`;
+  else if (hours > 0)  elStatus.textContent = `Almost time — ${hours}h ${mins}m to go`;
+  else if (mins > 0)   elStatus.textContent = `Boarding soon — ${mins}m ${secs}s remaining`;
+  else                 elStatus.textContent = 'Train now pulling into Thakurgaon...';
+
+  positionTrain(progress);
+}
+
+// ── Train position ──
+// At p=0: entire train hidden off left  (tx ≈ -540)
+// At p=1: loco nose enters platform at SVG x≈1230  (tx ≈ 1430 because nose local x=-200)
+const TX_START = -540;
+const TX_END   = 1435;
+
+function positionTrain(p) {
+  const tx = TX_START + p * (TX_END - TX_START);
+  document.getElementById('train-group').setAttribute('transform', `translate(${tx.toFixed(1)},0)`);
+
+  // Shorten headlight beam as train approaches
+  const blen = Math.max(15, 130 * (1 - p * 0.75));
+  document.getElementById('headlight-beam')
+    .setAttribute('points', `-200,260 ${-200+blen},${260-blen*0.38} ${-200+blen},${260+blen*0.38}`);
+
+  // Signal colours
+  const sigR = document.getElementById('sig-red');
+  const sigA = document.getElementById('sig-amber-light');
+  const sigG = document.getElementById('sig-green');
+  if (p < 0.72) {
+    sigG.setAttribute('fill','#22cc66'); sigG.setAttribute('filter','drop-shadow(0 0 5px #22cc66)');
+    sigA.setAttribute('fill','#222');    sigA.removeAttribute('filter');
+    sigR.setAttribute('fill','#222');    sigR.removeAttribute('filter');
+  } else if (p < 0.93) {
+    sigA.setAttribute('fill','#f5a623'); sigA.setAttribute('filter','drop-shadow(0 0 5px #f5a623)');
+    sigG.setAttribute('fill','#222');    sigG.removeAttribute('filter');
+    sigR.setAttribute('fill','#222');    sigR.removeAttribute('filter');
+  } else {
+    sigR.setAttribute('fill','#e03030'); sigR.setAttribute('filter','drop-shadow(0 0 5px #e03030)');
+    sigA.setAttribute('fill','#222');    sigA.removeAttribute('filter');
+    sigG.setAttribute('fill','#222');    sigG.removeAttribute('filter');
+  }
+}
+
+// ── Steam puffs ──
+const steamGroup = document.getElementById('steam-group');
+let puffs = [];
+let lastSteamT = 0;
+
+function updateSteam(t) {
+  if (t - lastSteamT > 350) {
+    puffs.push({ x:-88, y:210, r:5, op:0.48,
+      vx: -0.25 + Math.random()*0.18,
+      vy: -(1.1 + Math.random()*0.9),
+      born: t });
+    lastSteamT = t;
+    if (puffs.length > 14) puffs.shift();
+  }
+  while (steamGroup.firstChild) steamGroup.removeChild(steamGroup.firstChild);
+  puffs = puffs.filter(p => {
+    const age = (t - p.born) / 1000;
+    if (age > 2.8) return false;
+    p.x += p.vx; p.y += p.vy; p.r += 0.55;
+    p.op = Math.max(0, 0.48 - age * 0.19);
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', p.x.toFixed(1));
+    c.setAttribute('cy', p.y.toFixed(1));
+    c.setAttribute('r',  p.r.toFixed(1));
+    c.setAttribute('fill', `rgba(190,205,218,${p.op.toFixed(3)})`);
+    c.setAttribute('filter', 'url(#fSteam)');
+    steamGroup.appendChild(c);
+    return true;
+  });
+}
+
+// ── Main loop ──
+function animate(t) {
+  drawStars(t);
+  updateSteam(t);
+  tick();
+  requestAnimationFrame(animate);
+}
+tick();
+requestAnimationFrame(animate);
+</script>
 </body>
 </html>
